@@ -1,20 +1,42 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# MedCare – Medicine Reminder and Health Record Management System
 
-# Run and deploy your AI Studio app
+## About the Project
+MedCare is a healthcare management application designed to help users manage their medicines, track medication schedules, and maintain their health records.
 
-This contains everything you need to run your app locally.
+The application aims to make medicine management easier through reminders, medication tracking, and an organized dashboard.
 
-View your app in AI Studio: https://ai.studio/apps/0c9881dc-69bf-46b7-9a98-a91257427f24
+## Features
+- User registration and login
+- Add and manage medicines
+- Set medicine schedules and reminders
+- Track daily medication status
+- Maintain medication history
+- View health information through a dashboard
 
-## Run Locally
+## Technology Stack
+- **Backend:** Java, Spring Boot
+- **Frontend:** React, Vite
+- **Database:** H2 Database
+- **Build Tool:** Maven
+- **Other Tools:** REST APIs, HTML, CSS, JavaScript
 
-**Prerequisites:**  Node.js
+## Running the Project Locally
 
+### Backend
+1. Open the `meditrack` folder.
+2. Run the Spring Boot application using your IDE or Maven.
+3. The backend runs on port `8080` by default.
 
-1. Install dependencies:
+### Frontend
+1. Open the project folder in the terminal.
+2. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+3. Start the development server:
    `npm run dev`
+
+## Project Purpose
+The purpose of MedCare is to provide a simple and organized way for users to manage their medication schedules and health records.
+
+---
+
+**Developed as an academic project.**
