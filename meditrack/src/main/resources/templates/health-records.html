@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Health Records', false)}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+    <h1 class="h3 fw-bold mb-1">Personal Health Records</h1>
+    <p class="text-muted small mb-4">Track your personal vitals alongside your medical profile summary.</p>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Profile Summary Strip -->
+    <div class="mt-lavender-box p-3 mb-4 row g-3 mx-0">
+        <div class="col-6 col-md-3">
+            <div class="small text-muted">Age / Gender</div>
+            <div class="fw-semibold small mt-tabular"
+                 th:text="(${user.age != null ? user.age + ' yrs' : '-'}) + ' / ' + (${user.gender != null ? user.gender : '-'})"></div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="small text-muted">Blood Group</div>
+            <div class="fw-semibold small" th:text="${user.bloodGroup != null ? user.bloodGroup : 'Not set'}"></div>
+        </div>
+        <div class="col-md-3">
+            <div class="small text-muted">Allergies</div>
+            <div class="fw-semibold small" th:text="${user.allergies != null ? user.allergies : 'None recorded'}"></div>
+        </div>
+        <div class="col-md-4 d-flex justify-content-between align-items-center">
+            <div>
+                <div class="small text-muted">Chronic Conditions</div>
+                <div class="fw-semibold small" th:text="${user.chronicConditions != null ? user.chronicConditions : 'None recorded'}"></div>
+            </div>
+            <a th:href="@{/profile}" class="btn btn-sm btn-outline-primary">Edit Summary</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Add Reading Form -->
+        <div class="col-lg-4">
+            <form th:action="@{/health-records/add}" th:object="${healthRecordDto}" method="post" class="mt-card p-4 vstack gap-3">
+                <h2 class="h6 fw-bold mb-0">Log Health Reading</h2>
+
+                <div>
+                    <label for="recordedDate" class="form-label small fw-medium">Date</label>
+                    <input id="recordedDate" type="date" th:field="*{recordedDate}" class="form-control form-control-sm mt-tabular" th:classappend="${#fields.hasErrors('recordedDate')} ? ' is-invalid'" />
+                    <div class="invalid-feedback" th:errors="*{recordedDate}"></div>
+                </div>
+
+                <div>
+                    <label for="weightKg" class="form-label small fw-medium">Weight (kg)</label>
+                    <input id="weightKg" type="number" step="0.1" th:field="*{weightKg}" class="form-control form-control-sm mt-tabular" th:classappend="${#fields.hasErrors('weightKg')} ? ' is-invalid'" placeholder="e.g. 68.5" />
+                    <div class="invalid-feedback" th:errors="*{weightKg}"></div>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label for="systolicBp" class="form-label small fw-medium">Systolic BP</label>
+                        <input id="systolicBp" type="number" th:field="*{systolicBp}" class="form-control form-control-sm mt-tabular" th:classappend="${#fields.hasErrors('systolicBp')} ? ' is-invalid'" placeholder="120" />
+                        <div class="invalid-feedback" th:errors="*{systolicBp}"></div>
+                    </div>
+                    <div class="col-6">
+                        <label for="diastolicBp" class="form-label small fw-medium">Diastolic BP</label>
+                        <input id="diastolicBp" type="number" th:field="*{diastolicBp}" class="form-control form-control-sm mt-tabular" th:classappend="${#fields.hasErrors('diastolicBp')} ? ' is-invalid'" placeholder="80" />
+                        <div class="invalid-feedback" th:errors="*{diastolicBp}"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="bloodSugarMgDl" class="form-label small fw-medium">Blood Sugar (mg/dL)</label>
+                    <input id="bloodSugarMgDl" type="number" step="0.1" th:field="*{bloodSugarMgDl}" class="form-control form-control-sm mt-tabular" th:classappend="${#fields.hasErrors('bloodSugarMgDl')} ? ' is-invalid'" placeholder="95" />
+                    <div class="invalid-feedback" th:errors="*{bloodSugarMgDl}"></div>
+                </div>
+
+                <div>
+                    <label for="notes" class="form-label small fw-medium">Notes</label>
+                    <textarea id="notes" rows="2" th:field="*{notes}" class="form-control form-control-sm" placeholder="Fasting, post-meal, etc."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-sm">Add Reading</button>
+            </form>
+        </div>
+
+        <!-- Readings Table -->
+        <div class="col-lg-8">
+            <div class="mt-card overflow-hidden">
+                <div class="p-3 border-bottom fw-semibold small">Recorded Vitals History</div>
+                <div th:if="${#lists.isEmpty(records)}" class="p-4 text-center text-muted small">
+                    No health readings logged yet.
+                </div>
+                <div th:if="${!#lists.isEmpty(records)}" class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr class="small text-muted">
+                            <th>Date</th>
+                            <th>Weight</th>
+                            <th>Blood Pressure</th>
+                            <th>Blood Sugar</th>
+                            <th>Notes</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${records}">
+                            <td class="mt-tabular small fw-medium" th:text="${r.recordedDate}"></td>
+                            <td class="mt-tabular small" th:text="${r.weightKg != null ? r.weightKg + ' kg' : '-'}"></td>
+                            <td class="mt-tabular small" th:text="${r.formattedBloodPressure}"></td>
+                            <td class="mt-tabular small" th:text="${r.bloodSugarMgDl != null ? r.bloodSugarMgDl + ' mg/dL' : '-'}"></td>
+                            <td class="small text-muted" th:text="${r.notes != null ? r.notes : '-'}"></td>
+                            <td class="text-end">
+                                <form th:action="@{/health-records/delete/{id}(id=${r.id})}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

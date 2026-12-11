@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Today\'s Doses', false)}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Today's Doses</h1>
+            <p class="text-muted small mb-0 mt-tabular" th:text="'Schedule for ' + ${todayDate}"></p>
+        </div>
+        <div class="mt-card px-3 py-2 small mt-tabular">
+            Taken: <strong class="text-success" th:text="${takenCount}">0</strong> ·
+            Pending: <strong class="text-warning" th:text="${pendingCount}">0</strong> ·
+            Skipped: <strong th:text="${skippedCount}">0</strong> ·
+            Missed: <strong class="text-danger" th:text="${missedCount}">0</strong> ·
+            Adherence: <strong class="text-primary" th:text="${todayAdherence} + '%'">0%</strong>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div th:if="${#lists.isEmpty(todayDoses)}" class="mt-card p-5 text-center">
+        <p class="fw-semibold mb-1">No doses scheduled for today</p>
+        <p class="text-muted small mb-3">Add active medicines to populate your daily intake tracker.</p>
+        <a th:href="@{/medicines/new}" class="btn btn-primary btn-sm">Add Medicine</a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(todayDoses)}" class="mt-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr class="small text-muted">
+                    <th>Time</th>
+                    <th>Medicine</th>
+                    <th>Dosage</th>
+                    <th>Instruction</th>
+                    <th>Status</th>
+                    <th>Action Time</th>
+                    <th class="text-end">Confirm</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="dose : ${todayDoses}">
+                    <td class="mt-tabular fw-semibold" th:text="${dose.doseTime}"></td>
+                    <td class="fw-medium" th:text="${dose.medicine.name}"></td>
+                    <td class="small" th:text="${dose.medicine.dosage}"></td>
+                    <td class="small text-muted" th:text="${dose.medicine.foodInstruction.displayName}"></td>
+                    <td>
+                        <span th:if="${dose.status.name() == 'TAKEN'}" class="mt-status-taken">TAKEN</span>
+                        <span th:if="${dose.status.name() == 'PENDING'}" class="mt-status-pending">PENDING</span>
+                        <span th:if="${dose.status.name() == 'SKIPPED'}" class="mt-status-skipped">SKIPPED</span>
+                        <span th:if="${dose.status.name() == 'MISSED'}" class="mt-status-missed">MISSED</span>
+                    </td>
+                    <td class="small text-muted mt-tabular"
+                        th:text="${dose.actionTimestamp != null ? #temporals.format(dose.actionTimestamp, 'HH:mm') : '-'}"></td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <form th:action="@{/doses/{id}/status(id=${dose.id})}" method="post" class="d-inline">
+                                <input type="hidden" name="status" value="TAKEN" />
+                                <input type="hidden" name="redirectTo" value="/doses/today" />
+                                <button type="submit" class="btn btn-sm btn-success">Taken</button>
+                            </form>
+                            <form th:action="@{/doses/{id}/status(id=${dose.id})}" method="post" class="d-inline">
+                                <input type="hidden" name="status" value="SKIPPED" />
+                                <input type="hidden" name="redirectTo" value="/doses/today" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Skipped</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

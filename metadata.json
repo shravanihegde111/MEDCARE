@@ -1,0 +1,6 @@
+{
+  "name": "MedCare",
+  "description": "MedCare – Medicine Reminder & Personal Health Record Manager for managing prescriptions, daily dose tracking, refill alerts, and personal health records.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

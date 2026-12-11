@@ -1,0 +1,20 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Java generated files
+target/
+meditrack/target/
+
+# Local database files
+data/*.db
+data/*.db-shm
+data/*.db-wal
+
+# Local editor settings
+.vscode/

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Refills', false)}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Refill Tracking</h1>
+            <p class="text-muted small mb-0">Upcoming refills sorted by urgency. Stock decreases automatically when doses are marked Taken.</p>
+        </div>
+        <div th:if="${urgentCount > 0}" class="alert alert-warning py-2 px-3 mb-0 small fw-semibold">
+            <span th:text="${urgentCount} + ' medicine(s) need refilling soon'"></span>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div th:if="${#lists.isEmpty(refillList)}" class="mt-card p-5 text-center text-muted small">
+        No active medicines to monitor.
+    </div>
+
+    <div th:if="${!#lists.isEmpty(refillList)}" class="mt-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr class="small text-muted">
+                    <th>Medicine</th>
+                    <th class="text-end">Current Stock</th>
+                    <th class="text-end">Threshold</th>
+                    <th class="text-end">Daily Doses</th>
+                    <th class="text-end">Days of Supply Left</th>
+                    <th>Alert</th>
+                    <th class="text-end">Mark as Refilled</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${refillList}">
+                    <td>
+                        <div class="fw-semibold" th:text="${item.medicine.name}"></div>
+                        <div class="small text-muted" th:text="${item.medicine.dosage}"></div>
+                    </td>
+                    <td class="text-end mt-tabular fw-semibold" th:text="${item.medicine.stockQuantity}"></td>
+                    <td class="text-end mt-tabular text-muted" th:text="${item.medicine.refillThreshold}"></td>
+                    <td class="text-end mt-tabular" th:text="${item.dailyDoses}"></td>
+                    <td class="text-end mt-tabular fw-semibold" th:text="${item.daysOfSupplyLeft} + ' days'"></td>
+                    <td>
+                        <span th:if="${item.refillSoon}" class="text-danger fw-semibold small">Refill soon</span>
+                        <span th:unless="${item.refillSoon}" class="text-success small">Sufficient</span>
+                    </td>
+                    <td class="text-end">
+                        <form th:action="@{/refills/{id}/refill(id=${item.medicine.id})}" method="post" class="d-inline-flex align-items-center gap-1">
+                            <input type="number" name="addedStock" value="30" min="1" max="1000" class="form-control form-control-sm mt-tabular" style="width: 75px;" aria-label="Refill quantity" />
+                            <button type="submit" class="btn btn-sm btn-primary text-nowrap">Mark as Refilled</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

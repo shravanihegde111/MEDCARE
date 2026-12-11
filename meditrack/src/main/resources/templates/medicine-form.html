@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Medicine Form', false)}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h1 class="h3 fw-bold mb-0" th:text="${medicineDto.id != null ? 'Edit Medicine' : 'Add Medicine'}">Medicine</h1>
+                <a th:href="@{/medicines}" class="btn btn-sm btn-outline-secondary">Back to Medicines</a>
+            </div>
+
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <form th:action="@{/medicines/save}" th:object="${medicineDto}" method="post" class="mt-card p-4 vstack gap-3">
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label small fw-medium">Medicine Name</label>
+                        <input id="name" type="text" th:field="*{name}" class="form-control" th:classappend="${#fields.hasErrors('name')} ? ' is-invalid'" placeholder="e.g. Paracetamol" />
+                        <div class="invalid-feedback" th:errors="*{name}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="dosage" class="form-label small fw-medium">Dosage</label>
+                        <input id="dosage" type="text" th:field="*{dosage}" class="form-control" th:classappend="${#fields.hasErrors('dosage')} ? ' is-invalid'" placeholder="e.g. 500 mg" />
+                        <div class="invalid-feedback" th:errors="*{dosage}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="type" class="form-label small fw-medium">Type</label>
+                        <select id="type" th:field="*{type}" class="form-select">
+                            <option th:each="t : ${medicineTypes}" th:value="${t}" th:text="${t.displayName}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="frequency" class="form-label small fw-medium">Frequency (times/day)</label>
+                        <input id="frequency" type="number" min="1" max="12" th:field="*{frequency}" class="form-control mt-tabular" th:classappend="${#fields.hasErrors('frequency')} ? ' is-invalid'" />
+                        <div class="invalid-feedback" th:errors="*{frequency}"></div>
+                    </div>
+                    <div class="col-md-8">
+                        <label for="timingsInput" class="form-label small fw-medium">Specific Timings (24h HH:mm, comma-separated)</label>
+                        <input id="timingsInput" type="text" th:field="*{timingsInput}" class="form-control mt-tabular" th:classappend="${#fields.hasErrors('timingsInput')} ? ' is-invalid'" placeholder="08:00, 14:00, 21:00" />
+                        <div class="invalid-feedback" th:errors="*{timingsInput}"></div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="foodInstruction" class="form-label small fw-medium">Food Instruction</label>
+                        <select id="foodInstruction" th:field="*{foodInstruction}" class="form-select">
+                            <option th:each="fi : ${foodInstructions}" th:value="${fi}" th:text="${fi.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="startDate" class="form-label small fw-medium">Start Date</label>
+                        <input id="startDate" type="date" th:field="*{startDate}" class="form-control mt-tabular" th:classappend="${#fields.hasErrors('startDate')} ? ' is-invalid'" />
+                        <div class="invalid-feedback" th:errors="*{startDate}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="endDate" class="form-label small fw-medium">End Date (optional)</label>
+                        <input id="endDate" type="date" th:field="*{endDate}" class="form-control mt-tabular" />
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="stockQuantity" class="form-label small fw-medium">Stock Quantity</label>
+                        <input id="stockQuantity" type="number" min="0" th:field="*{stockQuantity}" class="form-control mt-tabular" th:classappend="${#fields.hasErrors('stockQuantity')} ? ' is-invalid'" />
+                        <div class="invalid-feedback" th:errors="*{stockQuantity}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="refillThreshold" class="form-label small fw-medium">Refill Alert Threshold</label>
+                        <input id="refillThreshold" type="number" min="0" th:field="*{refillThreshold}" class="form-control mt-tabular" th:classappend="${#fields.hasErrors('refillThreshold')} ? ' is-invalid'" />
+                        <div class="invalid-feedback" th:errors="*{refillThreshold}"></div>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end pb-2">
+                        <div class="form-check">
+                            <input id="active" type="checkbox" th:field="*{active}" class="form-check-input" />
+                            <label for="active" class="form-check-label small fw-medium">Active prescription</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="notes" class="form-label small fw-medium">Notes (optional)</label>
+                    <textarea id="notes" rows="2" th:field="*{notes}" class="form-control" placeholder="Storage or doctor instructions..."></textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 pt-2">
+                    <a th:href="@{/medicines}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Medicine</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

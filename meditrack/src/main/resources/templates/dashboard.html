@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard', true)}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1" th:text="'Hello, ' + ${user.name}">Hello</h1>
+            <p class="text-muted small mb-0 mt-tabular">
+                <span th:text="${todayDate}"></span> · Auto-refreshes every 60s for due reminders
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/medicines/new}" class="btn btn-primary btn-sm">+ Add Medicine</a>
+            <a th:href="@{/doses/today}" class="btn btn-outline-primary btn-sm">Today's Doses</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Prominent Due Now Banner -->
+    <section th:if="${!#lists.isEmpty(dueNowDoses)}" class="mt-due-banner p-4 mb-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="h5 fw-bold text-primary mb-0">Due Now — Action Required</h2>
+            <span class="small text-primary fw-semibold mt-tabular" th:text="${#lists.size(dueNowDoses)} + ' dose(s) due'"></span>
+        </div>
+
+        <div class="vstack gap-2">
+            <div th:each="dose : ${dueNowDoses}" class="bg-white border rounded-3 p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <div class="fw-semibold" th:text="${dose.medicine.name} + ' (' + ${dose.medicine.dosage} + ')'"></div>
+                    <div class="small text-muted mt-tabular">
+                        Scheduled: <strong th:text="${dose.doseTime}"></strong> ·
+                        <span th:text="${dose.medicine.foodInstruction.displayName}"></span> ·
+                        Stock left: <span th:text="${dose.medicine.stockQuantity}"></span>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <form th:action="@{/doses/{id}/status(id=${dose.id})}" method="post" class="d-inline">
+                        <input type="hidden" name="status" value="TAKEN" />
+                        <input type="hidden" name="redirectTo" value="/dashboard" />
+                        <button type="submit" class="btn btn-success btn-sm">Taken</button>
+                    </form>
+                    <form th:action="@{/doses/{id}/status(id=${dose.id})}" method="post" class="d-inline">
+                        <input type="hidden" name="status" value="SKIPPED" />
+                        <input type="hidden" name="redirectTo" value="/dashboard" />
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Skipped</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Summary KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="mt-card p-3 h-100">
+                <div class="small text-muted">Today's Doses</div>
+                <div class="h4 fw-bold mt-2 mb-1 mt-tabular">
+                    <span class="text-success" th:text="${takenCount}">0</span> /
+                    <span th:text="${#lists.size(todayDoses)}">0</span> Taken
+                </div>
+                <div class="small text-muted mt-tabular">
+                    <span th:text="${pendingCount}">0</span> pending ·
+                    <span class="text-danger" th:text="${missedCount}">0</span> missed
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="mt-card p-3 h-100">
+                <div class="small text-muted">Adherence Rate</div>
+                <div class="h4 fw-bold text-primary mt-2 mb-1 mt-tabular" th:text="${overallAdherence} + '%'">0%</div>
+                <div class="small text-muted mt-tabular">Today: <span th:text="${todayAdherence} + '%'"></span></div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="mt-card p-3 h-100">
+                <div class="small text-muted">Active Medicines</div>
+                <div class="h4 fw-bold mt-2 mb-1 mt-tabular" th:text="${activeMedicinesCount}">0</div>
+                <div class="small text-muted"><a th:href="@{/medicines}" class="text-decoration-none">Manage schedule</a></div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="mt-card p-3 h-100">
+                <div class="small text-muted">Profile Alerts</div>
+                <div class="fw-semibold mt-2 mb-1 small">
+                    Blood Group: <span th:text="${user.bloodGroup != null ? user.bloodGroup : 'Not set'}"></span>
+                </div>
+                <div class="small text-muted text-truncate" th:text="'Allergies: ' + (${user.allergies != null ? user.allergies : 'None'})"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Upcoming Refills -->
+        <div class="col-lg-6">
+            <div class="mt-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0">Upcoming Refills</h2>
+                    <a th:href="@{/refills}" class="small text-decoration-none">View all</a>
+                </div>
+                <div th:if="${#lists.isEmpty(upcomingRefills)}" class="text-muted small py-3">
+                    No active medicines to monitor.
+                </div>
+                <div th:if="${!#lists.isEmpty(upcomingRefills)}" class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                        <tr class="small text-muted">
+                            <th>Medicine</th>
+                            <th class="text-end">Stock</th>
+                            <th class="text-end">Days Left</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${upcomingRefills}">
+                            <td class="fw-medium" th:text="${item.medicine.name}"></td>
+                            <td class="text-end mt-tabular" th:text="${item.medicine.stockQuantity}"></td>
+                            <td class="text-end mt-tabular" th:text="${item.daysOfSupplyLeft} + ' d'"></td>
+                            <td>
+                                <span th:if="${item.refillSoon}" class="text-danger fw-semibold small">Refill soon</span>
+                                <span th:unless="${item.refillSoon}" class="text-success small">OK</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Latest Health Readings -->
+        <div class="col-lg-6">
+            <div class="mt-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0">Latest Health Readings</h2>
+                    <a th:href="@{/health-records}" class="small text-decoration-none">Add reading</a>
+                </div>
+                <div th:if="${#lists.isEmpty(latestHealthRecords)}" class="text-muted small py-3">
+                    No health readings logged yet.
+                </div>
+                <div th:if="${!#lists.isEmpty(latestHealthRecords)}" class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                        <tr class="small text-muted">
+                            <th>Date</th>
+                            <th>Weight</th>
+                            <th>Blood Pressure</th>
+                            <th>Sugar</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="hr : ${latestHealthRecords}">
+                            <td class="mt-tabular small" th:text="${hr.recordedDate}"></td>
+                            <td class="mt-tabular small" th:text="${hr.weightKg != null ? hr.weightKg + ' kg' : '-'}"></td>
+                            <td class="mt-tabular small" th:text="${hr.formattedBloodPressure}"></td>
+                            <td class="mt-tabular small" th:text="${hr.bloodSugarMgDl != null ? hr.bloodSugarMgDl + ' mg/dL' : '-'}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

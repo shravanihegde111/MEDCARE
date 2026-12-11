@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Medicine History', false)}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Medicine History &amp; Adherence</h1>
+            <p class="text-muted small mb-0">Filter historical dose records by date range and medicine.</p>
+        </div>
+        <div class="mt-card px-4 py-2 text-end">
+            <div class="small text-muted">Overall Adherence</div>
+            <div class="h4 fw-bold text-primary mb-0 mt-tabular" th:text="${overallAdherence} + '%'">0%</div>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <form th:action="@{/history}" method="get" class="mt-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label for="fromDate" class="form-label small fw-medium">From Date</label>
+                <input id="fromDate" name="fromDate" type="date" th:value="${fromDate}" class="form-control form-control-sm mt-tabular" />
+            </div>
+            <div class="col-md-3">
+                <label for="toDate" class="form-label small fw-medium">To Date</label>
+                <input id="toDate" name="toDate" type="date" th:value="${toDate}" class="form-control form-control-sm mt-tabular" />
+            </div>
+            <div class="col-md-4">
+                <label for="medicineId" class="form-label small fw-medium">Medicine</label>
+                <select id="medicineId" name="medicineId" class="form-select form-select-sm">
+                    <option value="">All medicines</option>
+                    <option th:each="m : ${medicines}"
+                            th:value="${m.id}"
+                            th:text="${m.name}"
+                            th:selected="${selectedMedicineId != null and selectedMedicineId == m.id}"></option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+                <a th:href="@{/history}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Per-Medicine Adherence Summary -->
+    <div th:if="${!#lists.isEmpty(perMedicineSummary)}" class="mt-card p-4 mb-4">
+        <h2 class="h6 fw-bold mb-3">Adherence by Medicine</h2>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                <tr class="small text-muted">
+                    <th>Medicine</th>
+                    <th>Dosage</th>
+                    <th class="text-end">Scheduled</th>
+                    <th class="text-end">Taken</th>
+                    <th class="text-end">Skipped</th>
+                    <th class="text-end">Missed</th>
+                    <th class="text-end">Adherence %</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${perMedicineSummary}">
+                    <td class="fw-medium" th:text="${row.medicineName}"></td>
+                    <td class="small text-muted" th:text="${row.dosage}"></td>
+                    <td class="text-end mt-tabular" th:text="${row.totalScheduled}"></td>
+                    <td class="text-end mt-tabular text-success fw-semibold" th:text="${row.takenCount}"></td>
+                    <td class="text-end mt-tabular" th:text="${row.skippedCount}"></td>
+                    <td class="text-end mt-tabular text-danger" th:text="${row.missedCount}"></td>
+                    <td class="text-end mt-tabular fw-bold text-primary" th:text="${row.adherencePercent} + '%'"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Chronological Dose Log -->
+    <div class="mt-card overflow-hidden">
+        <div class="p-3 border-bottom fw-semibold small">Dose Records</div>
+        <div th:if="${#lists.isEmpty(historyLogs)}" class="p-4 text-center text-muted small">
+            No dose history matching the selected filters.
+        </div>
+        <div th:if="${!#lists.isEmpty(historyLogs)}" class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr class="small text-muted">
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Medicine</th>
+                    <th>Dosage</th>
+                    <th>Status</th>
+                    <th>Logged At</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${historyLogs}">
+                    <td class="mt-tabular small" th:text="${log.doseDate}"></td>
+                    <td class="mt-tabular small" th:text="${log.doseTime}"></td>
+                    <td class="fw-medium" th:text="${log.medicine.name}"></td>
+                    <td class="small text-muted" th:text="${log.medicine.dosage}"></td>
+                    <td>
+                        <span th:if="${log.status.name() == 'TAKEN'}" class="mt-status-taken">TAKEN</span>
+                        <span th:if="${log.status.name() == 'PENDING'}" class="mt-status-pending">PENDING</span>
+                        <span th:if="${log.status.name() == 'SKIPPED'}" class="mt-status-skipped">SKIPPED</span>
+                        <span th:if="${log.status.name() == 'MISSED'}" class="mt-status-missed">MISSED</span>
+                    </td>
+                    <td class="small text-muted mt-tabular"
+                        th:text="${log.actionTimestamp != null ? #temporals.format(log.actionTimestamp, 'yyyy-MM-dd HH:mm') : '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

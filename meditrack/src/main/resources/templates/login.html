@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign In', false)}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="mt-card p-4 p-md-5">
+                <h1 class="h4 fw-bold mb-1">Welcome to MediTrack</h1>
+                <p class="text-muted small mb-4">Sign in to manage your medicines, daily doses, and personal health records.</p>
+
+                <div th:if="${param.error}" class="alert alert-danger py-2 small" role="alert">
+                    Invalid email or password.
+                </div>
+                <div th:if="${param.logout}" class="alert alert-info py-2 small" role="alert">
+                    You have been signed out.
+                </div>
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <form th:action="@{/login}" method="post" class="vstack gap-3">
+                    <div>
+                        <label for="email" class="form-label fw-medium small">Email address</label>
+                        <input id="email" name="email" type="email" class="form-control" required autofocus placeholder="demo@meditrack.local" />
+                    </div>
+                    <div>
+                        <label for="password" class="form-label fw-medium small">Password</label>
+                        <input id="password" name="password" type="password" class="form-control" required placeholder="Enter your password" />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-medium">Sign In</button>
+                </form>
+
+                <div class="mt-lavender-box p-3 mt-4 small">
+                    <div class="fw-semibold">Demo Account</div>
+                    <div class="text-muted mt-1">Email: <code>demo@meditrack.local</code> · Password: <code>password123</code></div>
+                </div>
+
+                <p class="text-center small text-muted mt-4 mb-0">
+                    New to MediTrack?
+                    <a th:href="@{/register}" class="text-decoration-none fw-medium">Create an account</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

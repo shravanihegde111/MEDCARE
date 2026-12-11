@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Medicines', false)}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">My Medicines</h1>
+            <p class="text-muted small mb-0">Manage dosages, scheduled timings, and available stock.</p>
+        </div>
+        <a th:href="@{/medicines/new}" class="btn btn-primary">+ Add Medicine</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div th:if="${#lists.isEmpty(medicines)}" class="mt-card p-5 text-center">
+        <p class="fw-semibold mb-1">No medicines added yet</p>
+        <p class="text-muted small mb-3">Add your first prescription or supplement to start tracking doses.</p>
+        <a th:href="@{/medicines/new}" class="btn btn-primary btn-sm">Add First Medicine</a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(medicines)}" class="mt-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr class="small text-muted">
+                    <th>Name &amp; Dosage</th>
+                    <th>Type</th>
+                    <th>Timings</th>
+                    <th>Instructions</th>
+                    <th>Dates</th>
+                    <th class="text-end">Stock</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="med : ${medicines}">
+                    <td>
+                        <div class="fw-semibold" th:text="${med.name}"></div>
+                        <div class="small text-muted" th:text="${med.dosage}"></div>
+                    </td>
+                    <td class="small" th:text="${med.type.displayName}"></td>
+                    <td class="small mt-tabular">
+                        <span th:each="t, iter : ${med.timings}"
+                              th:text="${t.doseTime} + (${!iter.last} ? ', ' : '')"></span>
+                    </td>
+                    <td class="small" th:text="${med.foodInstruction.displayName}"></td>
+                    <td class="small mt-tabular">
+                        <div th:text="${med.startDate}"></div>
+                        <div class="text-muted" th:text="${med.endDate != null ? 'to ' + med.endDate : 'Ongoing'}"></div>
+                    </td>
+                    <td class="text-end mt-tabular small">
+                        <span th:text="${med.stockQuantity}"></span>
+                        <span th:if="${med.stockQuantity <= med.refillThreshold}" class="text-danger fw-semibold d-block">Low</span>
+                    </td>
+                    <td class="small">
+                        <span th:if="${med.active}" class="text-success fw-medium">Active</span>
+                        <span th:unless="${med.active}" class="text-muted">Inactive</span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a th:href="@{/medicines/edit/{id}(id=${med.id})}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form th:action="@{/medicines/delete/{id}(id=${med.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

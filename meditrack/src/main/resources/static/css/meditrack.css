@@ -1,0 +1,84 @@
+:root {
+    --mt-bg: #f4f7fb;
+    --mt-surface: #ffffff;
+    --mt-border: #dce4f0;
+    --mt-primary: #2563eb;
+    --mt-primary-soft: #eff6ff;
+    --mt-lavender-soft: #eef2ff;
+    --mt-text: #0f172a;
+    --mt-muted: #64748b;
+}
+
+body {
+    background-color: var(--mt-bg);
+    color: var(--mt-text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.mt-navbar {
+    background-color: var(--mt-surface);
+    border-bottom: 1px solid var(--mt-border);
+}
+
+.mt-card {
+    background-color: var(--mt-surface);
+    border: 1px solid var(--mt-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.mt-due-banner {
+    background-color: var(--mt-primary-soft);
+    border: 1px solid #bfdbfe;
+    border-radius: 0.75rem;
+}
+
+.mt-lavender-box {
+    background-color: var(--mt-lavender-soft);
+    border: 1px solid #c7d2fe;
+    border-radius: 0.75rem;
+}
+
+.mt-nav-link {
+    color: #475569;
+    font-weight: 500;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.mt-nav-link:hover {
+    color: var(--mt-primary);
+    background-color: var(--mt-primary-soft);
+}
+
+.mt-nav-link.active {
+    color: var(--mt-primary);
+    background-color: var(--mt-primary-soft);
+    font-weight: 600;
+}
+
+.mt-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+.mt-status-pending {
+    color: #b45309;
+    font-weight: 600;
+}
+
+.mt-status-taken {
+    color: #15803d;
+    font-weight: 600;
+}
+
+.mt-status-skipped {
+    color: #475569;
+    font-weight: 600;
+}
+
+.mt-status-missed {
+    color: #b91c1c;
+    font-weight: 600;
+}
